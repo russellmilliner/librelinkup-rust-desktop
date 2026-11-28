@@ -2,21 +2,22 @@
 
 All notable changes and bumped dependencies for `russellmilliner/librelinkup-rust-desktop` are documented in this file.
 
-## [v0.5.17-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.17-deps) — 2026-11-27
+## [v0.5.17-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.17-deps) — 2026-11-28
 
-### 📦 Bumped Dependencies (9 packages)
+### 📦 Bumped Dependencies (10 packages)
 
 | Package | Previous | Updated | Scope |
 | :--- | :--- | :--- | :--- |
-| `cc` | `1.11.2` | **`1.11.3`** | Lockfile (`windows/Cargo.lock`) |
-| `clap` | `4.6.8` | **`4.6.9`** | Lockfile (`Cargo.lock`) |
-| `pin-project` | `1.1.13` | **`1.2.0`** | Lockfile (`windows/Cargo.lock`) |
-| `pin-project-internal` | `1.1.13` | **`1.2.0`** | Lockfile (`windows/Cargo.lock`) |
-| `pin-project-lite` | `0.2.17` | **`0.2.18`** | Lockfile (`windows/Cargo.lock`) |
-| `zbus` | `6.3.0` | **`6.4.0`** | Lockfile (`windows/Cargo.lock`) |
-| `zbus_macros` | `6.3.0` | **`6.4.0`** | Lockfile (`windows/Cargo.lock`) |
-| `zcheapstr` | `1.2.0` | **`1.3.0`** | Lockfile (`windows/Cargo.lock`) |
-| `zruntime` | `0.2.3` | **`0.2.4`** | Lockfile (`windows/Cargo.lock`) |
+| `compression-codecs` | `0.4.47` | **`0.4.48`** | Lockfile (`windows/Cargo.lock`) |
+| `toml` | `1.2.1+spec-1.1.0` | **`1.2.2+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
+| `toml_edit` | `0.25.19+spec-1.1.0` | **`0.25.20+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
+| `toml_parser` | `1.1.5+spec-1.1.0` | **`1.1.6+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
+| `walkdir` | `2.5.0` | **`2.5.1`** | Lockfile (`windows/Cargo.lock`) |
+| `zbus` | `6.4.0` | **`6.5.0`** | Lockfile (`windows/Cargo.lock`) |
+| `zbus_macros` | `6.4.0` | **`6.5.0`** | Lockfile (`windows/Cargo.lock`) |
+| `zcheapstr` | `1.3.0` | **`1.4.0`** | Lockfile (`windows/Cargo.lock`) |
+| `zerocopy` | `0.8.63` | **`0.8.64`** | Lockfile (`windows/Cargo.lock`) |
+| `zerocopy-derive` | `0.8.63` | **`0.8.64`** | Lockfile (`windows/Cargo.lock`) |
 
 ## [v0.5.17](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.17) — 2026-11-23
 

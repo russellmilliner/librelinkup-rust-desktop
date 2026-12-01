@@ -2,22 +2,18 @@
 
 All notable changes and bumped dependencies for `russellmilliner/librelinkup-rust-desktop` are documented in this file.
 
-## [v0.5.17-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.17-deps) — 2026-11-28
+## [v0.5.17-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.17-deps) — 2026-12-01
 
-### 📦 Bumped Dependencies (10 packages)
+### 📦 Bumped Dependencies (6 packages)
 
 | Package | Previous | Updated | Scope |
 | :--- | :--- | :--- | :--- |
-| `compression-codecs` | `0.4.47` | **`0.4.48`** | Lockfile (`windows/Cargo.lock`) |
-| `toml` | `1.2.1+spec-1.1.0` | **`1.2.2+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
-| `toml_edit` | `0.25.19+spec-1.1.0` | **`0.25.20+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
-| `toml_parser` | `1.1.5+spec-1.1.0` | **`1.1.6+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
-| `walkdir` | `2.5.0` | **`2.5.1`** | Lockfile (`windows/Cargo.lock`) |
-| `zbus` | `6.4.0` | **`6.5.0`** | Lockfile (`windows/Cargo.lock`) |
-| `zbus_macros` | `6.4.0` | **`6.5.0`** | Lockfile (`windows/Cargo.lock`) |
-| `zcheapstr` | `1.3.0` | **`1.4.0`** | Lockfile (`windows/Cargo.lock`) |
-| `zerocopy` | `0.8.63` | **`0.8.64`** | Lockfile (`windows/Cargo.lock`) |
-| `zerocopy-derive` | `0.8.63` | **`0.8.64`** | Lockfile (`windows/Cargo.lock`) |
+| `ahash` | `0.8.12` | **`0.8.13`** | Lockfile (`windows/Cargo.lock`) |
+| `async-compression` | `0.4.52` | **`0.4.53`** | Lockfile (`windows/Cargo.lock`) |
+| `crc32fast` | `1.5.5` | **`1.5.6`** | Lockfile (`windows/Cargo.lock`) |
+| `hashbrown` | `0.17.1` | **`0.17.2`** | Lockfile (`windows/Cargo.lock`) |
+| `hyper` | `1.12.0` | **`1.13.0`** | Lockfile (`windows/Cargo.lock`) |
+| `zlib-rs` | `0.6.8` | **`0.6.9`** | Lockfile (`windows/Cargo.lock`) |
 
 ## [v0.5.17](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.17) — 2026-11-23
 

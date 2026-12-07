@@ -17,7 +17,10 @@ use crate::crypto::save_default_credentials;
 use crate::event_log::{
     clear_events, export_events_to_path, get_event_count, get_events_json, log_error, log_info,
 };
-use crate::models::{MAX_POLL_INTERVAL_SECONDS, MIN_POLL_INTERVAL_SECONDS};
+use crate::models::{
+    DEFAULT_DESKTOP_IDLE_MINUTES, MAX_DESKTOP_IDLE_MINUTES, MAX_POLL_INTERVAL_SECONDS,
+    MIN_DESKTOP_IDLE_MINUTES, MIN_POLL_INTERVAL_SECONDS,
+};
 
 impl Default for SettingsControllerRust {
     fn default() -> Self {
@@ -72,6 +75,8 @@ impl Default for SettingsControllerRust {
             alert_repeat_minutes: 15,
             stale_after_minutes: 15,
             alert_on_stale: true,
+            pause_alerts_when_desktop_inactive: true,
+            desktop_idle_minutes: DEFAULT_DESKTOP_IDLE_MINUTES as i32,
             check_updates_on_startup: true,
             update_available: false,
             latest_version: QString::from(concat!("v", env!("CARGO_PKG_VERSION"))),
@@ -415,6 +420,8 @@ impl qobject::SettingsController {
             sensor_exp_hrs,
             ha_patients_json,
             tray_only_rel,
+            pause_inactive,
+            idle_mins,
         ) = with_state(|s| {
             (
                 s.ui_zoom_percent,
@@ -424,6 +431,8 @@ impl qobject::SettingsController {
                 s.sensor_expiry_alert_hours,
                 s.ha_discovered_patients_json.clone(),
                 s.tray_only_relevant_out_of_range,
+                s.pause_alerts_when_desktop_inactive,
+                s.desktop_idle_minutes,
             )
         });
         sync_val!(self, set_ui_zoom_percent, ui_zoom_percent, ui_zoom);
@@ -457,6 +466,18 @@ impl qobject::SettingsController {
             set_sensor_expiry_alert_hours,
             sensor_expiry_alert_hours,
             sensor_exp_hrs
+        );
+        sync_val!(
+            self,
+            set_pause_alerts_when_desktop_inactive,
+            pause_alerts_when_desktop_inactive,
+            pause_inactive
+        );
+        sync_val!(
+            self,
+            set_desktop_idle_minutes,
+            desktop_idle_minutes,
+            idle_mins
         );
     }
 
@@ -1036,6 +1057,45 @@ impl qobject::SettingsController {
             format!(
                 "Saved advanced alert settings (urgent low={urgent_low:.0} mg/dL, repeat={repeat} min, stale after={stale} min, stale alert={alert_on_stale})."
             ),
+        );
+        self.as_mut().sync();
+        mark_state_dirty();
+    }
+
+    pub fn update_pause_alerts_when_desktop_inactive(mut self: Pin<&mut Self>, enabled: bool) {
+        let idle_mins = with_state(|s| {
+            s.pause_alerts_when_desktop_inactive = enabled;
+            s.desktop_idle_minutes
+        });
+        qobject::librelinkup_configure_desktop_activity_monitor(enabled, idle_mins);
+        let _ = with_state(|s| ops::persist_settings(s));
+        log_info(
+            "ALERT",
+            format!("Set pause all alerts when desktop inactive to {enabled}."),
+        );
+        self.as_mut().sync();
+        mark_state_dirty();
+    }
+
+    pub fn update_desktop_idle_minutes(mut self: Pin<&mut Self>, minutes: i32) {
+        let clamped = minutes.clamp(
+            MIN_DESKTOP_IDLE_MINUTES as i32,
+            MAX_DESKTOP_IDLE_MINUTES as i32,
+        );
+        let pause_enabled = with_state(|s| {
+            s.desktop_idle_minutes = clamped;
+            s.pause_alerts_when_desktop_inactive
+        });
+        qobject::librelinkup_configure_desktop_activity_monitor(pause_enabled, clamped);
+        let _ = with_state(|s| ops::persist_settings(s));
+        log_info(
+            "ALERT",
+            if clamped == 0 {
+                "Set desktop inactivity idle timeout to 0 min (locked/inactive session only)."
+                    .to_string()
+            } else {
+                format!("Set desktop inactivity idle timeout to {clamped} min.")
+            },
         );
         self.as_mut().sync();
         mark_state_dirty();

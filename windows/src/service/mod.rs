@@ -222,6 +222,8 @@ pub fn start(notifier: Arc<dyn UiNotifier>) -> (SharedState, UnboundedSender<Com
                     creds: None,
                     medication_last_notified: HashMap::new(),
                     sensor_expiry_last_notified_epoch: 0,
+                    desktop_was_suppressed: false,
+                    post_resume_refresh_grace_until_epoch: 0,
                     demo_backup: None,
                     pending_settings_save: None,
                 }
@@ -254,6 +256,8 @@ struct Service {
     creds: Option<StoredCredentials>,
     medication_last_notified: HashMap<String, i64>,
     sensor_expiry_last_notified_epoch: i64,
+    desktop_was_suppressed: bool,
+    post_resume_refresh_grace_until_epoch: i64,
     demo_backup: Option<(Arc<GlucoseHistoryStore>, Arc<MedicationStore>)>,
     pending_settings_save: Option<(Instant, AppSettings)>,
 }

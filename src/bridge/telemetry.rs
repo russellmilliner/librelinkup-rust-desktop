@@ -76,6 +76,8 @@ impl Default for TelemetryControllerRust {
             sensor_serial: QString::default(),
             sensor_in_warmup: false,
             sensor_expiring_soon: false,
+            desktop_active: true,
+            alerts_paused_inactive: false,
         }
     }
 }
@@ -150,6 +152,9 @@ impl qobject::TelemetryController {
         }
 
         register_telemetry_qt_thread(self.qt_thread());
+        let (pause_inactive, idle_mins) =
+            with_state(|s| (s.pause_alerts_when_desktop_inactive, s.desktop_idle_minutes));
+        qobject::librelinkup_configure_desktop_activity_monitor(pause_inactive, idle_mins);
         self.as_mut().restore_session();
         self.as_mut().sync();
         self.as_mut().sync_tray();
@@ -390,15 +395,18 @@ impl qobject::TelemetryController {
         sync_str!(self, set_ea1c_display, ea1c_display, ea1c_display);
         sync_str!(self, set_gmi_display, gmi_display, gmi_display);
         sync_str!(self, set_tir_display, tir_display, tir_display);
-        let (acc, sensor_status, sensor_sn, warmup, exp_soon) = with_state(|s| {
-            (
-                s.accessible_summary.clone(),
-                s.sensor_status_display.clone(),
-                s.sensor_serial.clone(),
-                s.sensor_in_warmup,
-                s.sensor_expiring_soon,
-            )
-        });
+        let (acc, sensor_status, sensor_sn, warmup, exp_soon, desktop_act, paused_inactive) =
+            with_state(|s| {
+                (
+                    s.accessible_summary.clone(),
+                    s.sensor_status_display.clone(),
+                    s.sensor_serial.clone(),
+                    s.sensor_in_warmup,
+                    s.sensor_expiring_soon,
+                    s.desktop_active,
+                    s.alerts_paused_inactive,
+                )
+            });
         sync_str!(self, set_accessible_summary, accessible_summary, acc);
         sync_str!(
             self,
@@ -414,18 +422,58 @@ impl qobject::TelemetryController {
             sensor_expiring_soon,
             exp_soon
         );
+        sync_val!(self, set_desktop_active, desktop_active, desktop_act);
+        sync_val!(
+            self,
+            set_alerts_paused_inactive,
+            alerts_paused_inactive,
+            paused_inactive
+        );
     }
 
     /// The single periodic entry point: apply derived state, refresh the tray, evaluate alerts,
     /// and notify sibling controllers to sync their properties.
     pub fn tick(mut self: Pin<&mut Self>) {
-        with_state(|s| {
+        let raw_desktop_active = qobject::librelinkup_is_desktop_active();
+        let now = now_epoch();
+        let should_refresh_after_resume = with_state(|s| {
+            s.desktop_active = raw_desktop_active;
+            let suppressed_now = s.pause_alerts_when_desktop_inactive && !raw_desktop_active;
+            s.alerts_paused_inactive = suppressed_now;
+
+            let mut trigger_resume_refresh = false;
+            if !s.desktop_was_suppressed && suppressed_now {
+                s.desktop_was_suppressed = true;
+                log_info(
+                    "ALERT",
+                    "Desktop is inactive (locked/idle) — pausing all alerts until active.",
+                );
+            } else if s.desktop_was_suppressed && !suppressed_now {
+                s.desktop_was_suppressed = false;
+                log_info(
+                    "ALERT",
+                    "Desktop is active again — resuming alert delivery.",
+                );
+                if s.logged_in
+                    && s.active_refresh.is_none()
+                    && s.last_successful_fetch_epoch
+                        .is_none_or(|t| now.saturating_sub(t) >= i64::from(s.poll_interval_seconds))
+                {
+                    s.post_resume_refresh_grace_until_epoch = now + 15;
+                    trigger_resume_refresh = true;
+                }
+            }
+
             ops::refresh_display(s);
             ops::refresh_analytics(s);
             ops::refresh_medication_views(s);
             ops::refresh_logs(s);
             s.busy = s.login_in_flight || s.active_refresh.is_some();
+            trigger_resume_refresh
         });
+        if should_refresh_after_resume {
+            self.as_mut().refresh_glucose_now();
+        }
         self.as_mut().sync();
         self.as_mut().sync_tray();
         self.as_mut().evaluate_alerts();
@@ -617,6 +665,8 @@ impl qobject::TelemetryController {
             s.snapshot = crate::models::GlucoseSnapshot::default();
             s.last_alert = None;
             s.last_successful_fetch_epoch = None;
+            s.desktop_was_suppressed = false;
+            s.post_resume_refresh_grace_until_epoch = 0;
             s.logged_in = false;
             s.credentials_encrypted = false;
             s.ha_token_configured = false;
@@ -929,6 +979,7 @@ impl qobject::TelemetryController {
                 with_state(|s| {
                     let now = now_epoch();
                     s.last_successful_fetch_epoch = Some(now);
+                    s.post_resume_refresh_grace_until_epoch = 0;
                     ops::ingest_history(s, &snap);
                     s.snapshot = snap;
                     s.status_message = "Live CGM telemetry active".to_string();
@@ -980,7 +1031,10 @@ impl qobject::TelemetryController {
                 // Re-authentication failures record their own backoff in `session`; a plain
                 // 401 just surfaces the error and waits for the next poll.
                 log_warn("API", format!("Failed to fetch CGM data: {msg}"));
-                with_state(|s| s.error_message = msg);
+                with_state(|s| {
+                    s.error_message = msg;
+                    s.post_resume_refresh_grace_until_epoch = 0;
+                });
             }
         }
 
@@ -1553,7 +1607,11 @@ impl qobject::TelemetryController {
                             res.latest_version, res.current_version, res.release_url
                         ),
                     );
-                    if manual || !already_notified {
+                    let suppress_update_popup = with_state(|s| {
+                        ops::current_settings(s)
+                            .should_suppress_alerts_for_desktop(s.desktop_active)
+                    });
+                    if (manual || !already_notified) && (manual || !suppress_update_popup) {
                         with_state(|s| s.last_notified_update_version = res.latest_version.clone());
                         qobject::librelinkup_show_notification(
                             &QString::from("LibreLinkUp Update Available"),
@@ -1602,6 +1660,8 @@ impl qobject::TelemetryController {
         let (settings, cycle) = with_state(|s| {
             let settings = ops::current_settings(s);
             let is_demo = s.snapshot.patient_id == "demo-patient-001";
+            let effective_desktop_active = s.desktop_active
+                && (now >= s.post_resume_refresh_grace_until_epoch || s.active_refresh.is_none());
             let cycle = evaluate_full_alert_cycle(
                 &settings,
                 &s.snapshot,
@@ -1612,6 +1672,7 @@ impl qobject::TelemetryController {
                 s.last_successful_fetch_epoch,
                 s.logged_in,
                 is_demo,
+                effective_desktop_active,
                 now,
             );
             if cycle.meds_slots_recorded {
@@ -1700,6 +1761,9 @@ fn build_tray_payload(s: &mut AppState) -> qobject::TrayPayload {
     {
         tooltip_text.push_str(&format!("\n{}", s.snooze_until_display));
     }
+    if s.alerts_paused_inactive && settings.show_glucose_in_tray_tooltip {
+        tooltip_text.push_str("\nAlerts paused (desktop inactive)");
+    }
 
     let status_header = if s.reading_stale {
         format!(
@@ -1744,7 +1808,9 @@ fn build_tray_payload(s: &mut AppState) -> qobject::TrayPayload {
     if settings.is_tray_relevant(&snapshot, s.reading_stale) {
         flags |= 0x100;
     }
-    if settings.is_tray_urgent_attention(&snapshot, s.reading_stale) {
+    if !settings.should_suppress_alerts_for_desktop(s.desktop_active)
+        && settings.is_tray_urgent_attention(&snapshot, s.reading_stale)
+    {
         flags |= 0x200;
     }
 

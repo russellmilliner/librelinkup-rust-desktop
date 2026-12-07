@@ -5,6 +5,9 @@ pub const DEFAULT_TARGET_HIGH_MG_DL: f64 = 180.0;
 pub const DEFAULT_URGENT_LOW_MG_DL: f64 = 55.0;
 pub const DEFAULT_ALERT_REPEAT_MINUTES: u32 = 15;
 pub const DEFAULT_STALE_AFTER_MINUTES: u32 = 15;
+pub const DEFAULT_DESKTOP_IDLE_MINUTES: u32 = 10;
+pub const MIN_DESKTOP_IDLE_MINUTES: u32 = 0;
+pub const MAX_DESKTOP_IDLE_MINUTES: u32 = 240;
 /// Urgent-low alerts repeat at least this often regardless of the configured repeat interval.
 pub const URGENT_LOW_REPEAT_MINUTES: u32 = 5;
 /// Minimum allowed polling interval in seconds (LibreView rate-limit floor).
@@ -367,5 +370,39 @@ mod alert_tests {
         assert!(!s.is_tray_urgent_attention(&low, false));
         assert!(s.is_tray_urgent_attention(&urgent_low, false));
         assert!(!s.is_tray_urgent_attention(&urgent_low, true));
+    }
+
+    #[test]
+    fn desktop_inactivity_settings_defaults_legacy_deserialization_and_clamping() {
+        let def = AppSettings::default();
+        assert!(def.pause_alerts_when_desktop_inactive);
+        assert_eq!(def.desktop_idle_minutes, DEFAULT_DESKTOP_IDLE_MINUTES);
+        assert_eq!(def.desktop_idle_minutes, 10);
+
+        let parsed: AppSettings = serde_json::from_str(r#"{"theme_mode":"dark"}"#).unwrap();
+        assert!(parsed.pause_alerts_when_desktop_inactive);
+        assert_eq!(parsed.desktop_idle_minutes, 10);
+
+        let zero_idle = AppSettings {
+            desktop_idle_minutes: 0,
+            ..Default::default()
+        };
+        assert_eq!(zero_idle.effective_desktop_idle_minutes(), 0);
+        assert!(zero_idle.should_suppress_alerts_for_desktop(false));
+        assert!(!zero_idle.should_suppress_alerts_for_desktop(true));
+
+        let high_idle = AppSettings {
+            desktop_idle_minutes: 999,
+            ..Default::default()
+        };
+        assert_eq!(high_idle.effective_desktop_idle_minutes(), 240);
+
+        let disabled = AppSettings {
+            pause_alerts_when_desktop_inactive: false,
+            desktop_idle_minutes: 10,
+            ..Default::default()
+        };
+        assert!(!disabled.should_suppress_alerts_for_desktop(false));
+        assert!(!disabled.should_suppress_alerts_for_desktop(true));
     }
 }

@@ -6,6 +6,7 @@
 #include <QColor>
 #include <QCoreApplication>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFont>
 #include <QIcon>
@@ -232,9 +233,14 @@ void inspect_window_tree(
 }
 
 void pump_events(int ms = 40) {
+    QElapsedTimer elapsed;
+    elapsed.start();
     QCoreApplication::processEvents(QEventLoop::AllEvents, ms);
-    QThread::msleep(10);
-    QCoreApplication::processEvents(QEventLoop::AllEvents, ms);
+    const int minWaitMs = std::clamp(ms, 20, 40);
+    while (elapsed.elapsed() < minWaitMs) {
+        QThread::msleep(5);
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+    }
 }
 
 } // namespace librelinkup_uitest
@@ -1122,6 +1128,47 @@ QString librelinkup_run_ui_overflow_tests() {
         QMetaObject::invokeMethod(settingsCtrl, "updateHaSyncMedications", Qt::DirectConnection, Q_ARG(bool, true));
         QMetaObject::invokeMethod(settingsCtrl, "updateHaSyncSnooze", Qt::DirectConnection, Q_ARG(bool, true));
         QMetaObject::invokeMethod(settingsCtrl, "updateSensorExpiryAlertHours", Qt::DirectConnection, Q_ARG(qint32, 24));
+
+        // Verify inactive-desktop alert suppression toggle + idle timeout clamping + monitor state sync
+        if (!settingsCtrl->property("pauseAlertsWhenDesktopInactive").toBool() ||
+            settingsCtrl->property("desktopIdleMinutes").toInt() != 10 ||
+            !ctrl->property("desktopActive").toBool() ||
+            ctrl->property("alertsPausedInactive").toBool()) {
+            violations.append(QStringLiteral("Unexpected default desktop inactivity alert state"));
+        }
+        QMetaObject::invokeMethod(settingsCtrl, "updateDesktopIdleMinutes", Qt::DirectConnection, Q_ARG(qint32, 999));
+        sync_all();
+        if (settingsCtrl->property("desktopIdleMinutes").toInt() != 240) {
+            violations.append(QStringLiteral("Expected desktopIdleMinutes=999 to clamp to 240"));
+        }
+        QMetaObject::invokeMethod(settingsCtrl, "updateDesktopIdleMinutes", Qt::DirectConnection, Q_ARG(qint32, -5));
+        sync_all();
+        if (settingsCtrl->property("desktopIdleMinutes").toInt() != 0) {
+            violations.append(QStringLiteral("Expected desktopIdleMinutes=-5 to clamp to 0"));
+        }
+        QMetaObject::invokeMethod(settingsCtrl, "updateDesktopIdleMinutes", Qt::DirectConnection, Q_ARG(qint32, 25));
+        librelinkup::DesktopActivityMonitor::instance().setTestOverride(false);
+        sync_all();
+        if (ctrl->property("desktopActive").toBool() ||
+            !ctrl->property("alertsPausedInactive").toBool() ||
+            settingsCtrl->property("desktopIdleMinutes").toInt() != 25) {
+            violations.append(QStringLiteral("Expected inactive desktop override to pause alerts when enabled"));
+        }
+        QMetaObject::invokeMethod(settingsCtrl, "updatePauseAlertsWhenDesktopInactive", Qt::DirectConnection, Q_ARG(bool, false));
+        sync_all();
+        if (ctrl->property("desktopActive").toBool() ||
+            ctrl->property("alertsPausedInactive").toBool() ||
+            settingsCtrl->property("pauseAlertsWhenDesktopInactive").toBool()) {
+            violations.append(QStringLiteral("Disabling pauseAlertsWhenDesktopInactive should stop pausing alerts"));
+        }
+        librelinkup::DesktopActivityMonitor::instance().setTestOverride(std::nullopt);
+        QMetaObject::invokeMethod(settingsCtrl, "updatePauseAlertsWhenDesktopInactive", Qt::DirectConnection, Q_ARG(bool, true));
+        QMetaObject::invokeMethod(settingsCtrl, "updateDesktopIdleMinutes", Qt::DirectConnection, Q_ARG(qint32, 10));
+        sync_all();
+        if (!ctrl->property("desktopActive").toBool() || ctrl->property("alertsPausedInactive").toBool()) {
+            violations.append(QStringLiteral("Clearing desktop override failed to restore active alert state"));
+        }
+
         QMetaObject::invokeMethod(ctrl, "selectHaPatient", Qt::DirectConnection, Q_ARG(QString, QStringLiteral("sensor.sam_patient_measurement")));
         sync_all();
         if (settingsCtrl->property("haSensorEntityId").toString() != QStringLiteral("sensor.sam_patient_measurement")) {
@@ -1154,7 +1201,9 @@ QString librelinkup_run_ui_overflow_tests() {
             QStringLiteral("settingsHaPatientCombo"),
             QStringLiteral("haSyncMedicationsSwitch"),
             QStringLiteral("haSyncSnoozeSwitch"),
-            QStringLiteral("sensorExpiryAlertSpin")
+            QStringLiteral("sensorExpiryAlertSpin"),
+            QStringLiteral("pauseInactiveDesktopSwitch"),
+            QStringLiteral("desktopIdleMinutesSpin")
         };
         for (const QString& objName : requiredAccessibleObjects) {
             QQuickItem* item = mainWin->findChild<QQuickItem*>(objName);

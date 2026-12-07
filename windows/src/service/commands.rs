@@ -29,6 +29,7 @@ pub(crate) fn sanitize_settings(mut settings: AppSettings) -> AppSettings {
     settings.alert_repeat_minutes = settings.alert_repeat_minutes.clamp(1, 240);
     settings.stale_after_minutes = settings.stale_after_minutes.clamp(5, 120);
     settings.sensor_expiry_alert_hours = settings.sensor_expiry_alert_hours.clamp(0, 168);
+    settings.desktop_idle_minutes = settings.effective_desktop_idle_minutes();
     settings
 }
 

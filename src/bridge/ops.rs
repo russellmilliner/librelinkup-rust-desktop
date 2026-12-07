@@ -61,6 +61,8 @@ pub fn current_settings(state: &AppState) -> AppSettings {
     s.alert_repeat_minutes = state.alert_repeat_minutes.clamp(1, 240) as u32;
     s.stale_after_minutes = state.stale_after_minutes.clamp(5, 120) as u32;
     s.alert_on_stale = state.alert_on_stale;
+    s.pause_alerts_when_desktop_inactive = state.pause_alerts_when_desktop_inactive;
+    s.desktop_idle_minutes = state.desktop_idle_minutes.clamp(0, 240) as u32;
     s.snooze_until_epoch = state.snooze_until_epoch;
     s.snooze_updated_at_epoch = state.snooze_updated_at_epoch;
     s.check_updates_on_startup = state.check_updates_on_startup;

@@ -50,6 +50,7 @@ There are **two front-ends** over one shared core:
    │ tray_manager.{h,cpp}   KStatusNotifierItem, knotifications6, KGlobalAccel│
    │ window_manager.{h,cpp} Wayland KWin async D-Bus + kwin-resident.js QRC│
    │ audio_portal.{h,cpp}   Wayland platform init + paplay / pw-play       │
+   │ desktop_activity.{h,cpp} KWin/Portal/logind/KIdleTime activity gate   │
    │ icon_renderer.{h,cpp}  live glucose badge + blood drop watermark      │
    │ ui_tests.{h,cpp} / ui_tests_stub.cpp (`ui-tests` feature-gated)       │
    └───────────────────────────────────────────────────────────────────────┘
@@ -158,7 +159,9 @@ vaults on first run and then deleted (see `load_default_glucose_history`,
 ## 5. Alert pipeline
 
 ```
-fetch → GlucoseSnapshot ──► session::effective_reading_age_minutes
+fetch → GlucoseSnapshot ──► desktop activity gate (`desktop_activity` / Win32 idle+lock check;
+                            pauses all glucose, stale, expiry, and medication alerts when inactive)
+                          ──► session::effective_reading_age_minutes
                               (reading clock + last-successful-fetch clock, min of both)
                           ──► AppSettings::classify_alert   (stale > urgent-low > low > high)
                           ──► AppSettings::should_fire_alert (snooze, escalation, repeat)

@@ -14,6 +14,43 @@ impl Service {
     /// `librelinkup_core::session::evaluate_full_alert_cycle`.
     pub(super) fn evaluate_alerts(&mut self) {
         let now = now_epoch();
+        let (settings, logged_in, demo, last_fetch) = {
+            let s = lock(&self.shared);
+            (
+                s.settings.clone(),
+                s.logged_in,
+                s.demo,
+                s.last_successful_fetch_epoch,
+            )
+        };
+        let idle_minutes = settings.effective_desktop_idle_minutes();
+        let raw_desktop_active = crate::platform::is_desktop_active(idle_minutes);
+        let suppressed_now = settings.should_suppress_alerts_for_desktop(raw_desktop_active);
+        if !self.desktop_was_suppressed && suppressed_now {
+            self.desktop_was_suppressed = true;
+            log_info(
+                "ALERT",
+                "Desktop is inactive (locked/idle) — pausing all alerts until active.",
+            );
+        } else if self.desktop_was_suppressed && !suppressed_now {
+            self.desktop_was_suppressed = false;
+            log_info(
+                "ALERT",
+                "Desktop is active again — resuming alert delivery.",
+            );
+            if logged_in
+                && !demo
+                && last_fetch.is_none_or(|t| {
+                    now.saturating_sub(t) >= i64::from(settings.poll_interval_seconds)
+                })
+            {
+                self.post_resume_refresh_grace_until_epoch = now + 15;
+                let _ = self.tx.send(super::Command::RefreshNow);
+            }
+        }
+        let effective_desktop_active =
+            raw_desktop_active && now >= self.post_resume_refresh_grace_until_epoch;
+
         let (res, settings) = {
             let mut s = lock(&self.shared);
             let settings = s.settings.clone();
@@ -32,6 +69,7 @@ impl Service {
                 last_fetch,
                 logged_in,
                 demo,
+                effective_desktop_active,
                 now,
             );
             if res.meds_slots_recorded {
@@ -167,6 +205,7 @@ mod tests {
             alert_repeat_minutes: 0,
             stale_after_minutes: 999,
             sensor_expiry_alert_hours: 500,
+            desktop_idle_minutes: 999,
             ..Default::default()
         };
         let clean = sanitize_settings(dirty);
@@ -178,6 +217,7 @@ mod tests {
         assert_eq!(clean.alert_repeat_minutes, 1);
         assert_eq!(clean.stale_after_minutes, 120);
         assert_eq!(clean.sensor_expiry_alert_hours, 168);
+        assert_eq!(clean.desktop_idle_minutes, 240);
     }
 
     #[test]
@@ -212,6 +252,7 @@ mod tests {
             Some(now - 60),
             true,
             false,
+            true,
             now,
         );
         assert!(res_high.glucose_alert.is_none());
@@ -233,6 +274,7 @@ mod tests {
             Some(now - 30),
             true,
             false,
+            true,
             now,
         );
         let alert = res_urgent
@@ -240,5 +282,63 @@ mod tests {
             .expect("urgent low must bypass snooze");
         assert_eq!(alert.kind, AlertKind::UrgentLow);
         assert!(alert.critical);
+    }
+
+    #[test]
+    fn inactive_desktop_suppresses_urgent_low_high_and_stale_when_enabled() {
+        let now = 1_700_000_000i64;
+        let settings = AppSettings {
+            pause_alerts_when_desktop_inactive: true,
+            desktop_idle_minutes: 10,
+            urgent_low_mg_dl: 55.0,
+            sensor_expiry_alert_hours: 24,
+            ..Default::default()
+        };
+        let mut meds = MedicationStore::default();
+        let mut last_meds = HashMap::new();
+
+        let urgent_snap = GlucoseSnapshot {
+            value_mg_dl: 48.0,
+            measured_at_epoch: Some(now - 30),
+            sensor_expires_at_epoch: Some(now + 1800),
+            ..Default::default()
+        };
+        let suppressed = evaluate_full_alert_cycle(
+            &settings,
+            &urgent_snap,
+            &mut meds,
+            &mut last_meds,
+            None,
+            0,
+            Some(now - 30),
+            true,
+            false,
+            false,
+            now,
+        );
+        assert!(suppressed.suppressed_inactive_desktop);
+        assert!(suppressed.glucose_alert.is_none());
+        assert!(suppressed.sensor_expiry_message.is_none());
+
+        let stale_snap = GlucoseSnapshot {
+            value_mg_dl: 112.0,
+            measured_at_epoch: Some(now - 45 * 60),
+            ..Default::default()
+        };
+        let suppressed_stale = evaluate_full_alert_cycle(
+            &settings,
+            &stale_snap,
+            &mut meds,
+            &mut last_meds,
+            None,
+            0,
+            Some(now - 45 * 60),
+            true,
+            false,
+            false,
+            now,
+        );
+        assert!(suppressed_stale.suppressed_inactive_desktop);
+        assert!(suppressed_stale.glucose_alert.is_none());
     }
 }

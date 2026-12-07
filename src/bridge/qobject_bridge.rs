@@ -57,6 +57,8 @@ pub struct TelemetryControllerRust {
     pub sensor_serial: QString,
     pub sensor_in_warmup: bool,
     pub sensor_expiring_soon: bool,
+    pub desktop_active: bool,
+    pub alerts_paused_inactive: bool,
 }
 
 /// Property storage for `SettingsController` (one field per `#[qproperty]`).
@@ -110,6 +112,8 @@ pub struct SettingsControllerRust {
     pub alert_repeat_minutes: i32,
     pub stale_after_minutes: i32,
     pub alert_on_stale: bool,
+    pub pause_alerts_when_desktop_inactive: bool,
+    pub desktop_idle_minutes: i32,
     pub check_updates_on_startup: bool,
     pub update_available: bool,
     pub latest_version: QString,
@@ -195,6 +199,8 @@ pub mod qobject {
             title: &QString,
             body: &QString,
         );
+        fn librelinkup_configure_desktop_activity_monitor(enabled: bool, idle_minutes: i32);
+        fn librelinkup_is_desktop_active() -> bool;
         fn librelinkup_request_background_autostart(enable: bool, start_minimized: bool) -> bool;
         fn librelinkup_quit_app();
         fn librelinkup_run_app(start_minimized: bool, initial_action: &QString) -> i32;
@@ -247,6 +253,8 @@ pub mod qobject {
         #[qproperty(QString, sensor_serial)]
         #[qproperty(bool, sensor_in_warmup)]
         #[qproperty(bool, sensor_expiring_soon)]
+        #[qproperty(bool, desktop_active)]
+        #[qproperty(bool, alerts_paused_inactive)]
         type TelemetryController = super::TelemetryControllerRust;
 
         #[qinvokable]
@@ -409,6 +417,8 @@ pub mod qobject {
         #[qproperty(i32, alert_repeat_minutes)]
         #[qproperty(i32, stale_after_minutes)]
         #[qproperty(bool, alert_on_stale)]
+        #[qproperty(bool, pause_alerts_when_desktop_inactive)]
+        #[qproperty(i32, desktop_idle_minutes)]
         #[qproperty(bool, check_updates_on_startup)]
         #[qproperty(bool, update_available)]
         #[qproperty(QString, latest_version)]
@@ -562,6 +572,15 @@ pub mod qobject {
             stale_after_minutes: i32,
             alert_on_stale: bool,
         );
+
+        #[qinvokable]
+        fn update_pause_alerts_when_desktop_inactive(
+            self: Pin<&mut SettingsController>,
+            enabled: bool,
+        );
+
+        #[qinvokable]
+        fn update_desktop_idle_minutes(self: Pin<&mut SettingsController>, minutes: i32);
 
         #[qinvokable]
         fn update_check_updates_on_startup(self: Pin<&mut SettingsController>, enabled: bool);

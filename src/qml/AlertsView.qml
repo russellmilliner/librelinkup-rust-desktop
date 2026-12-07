@@ -269,13 +269,44 @@ Flickable {
                         onValueModified: settings.updateSensorExpiryAlertHours(value)
                         Accessible.name: qsTr("Sensor Expiry Warning Threshold in Hours")
                     }
+
+                    QQC2.Switch {
+                        id: pauseInactiveDesktopSwitch
+                        objectName: "pauseInactiveDesktopSwitch"
+                        Layout.columnSpan: 2
+                        Layout.fillWidth: true
+                        text: qsTr("Pause all alerts when desktop is inactive")
+                        checked: settings.pauseAlertsWhenDesktopInactive
+                        onToggled: settings.updatePauseAlertsWhenDesktopInactive(checked)
+                        Accessible.name: qsTr("Pause all alerts when desktop is locked or inactive")
+                    }
+
+                    QQC2.Label {
+                        visible: pauseInactiveDesktopSwitch.checked
+                        text: qsTr("Desktop idle timeout (min, 0 = locked/inactive only)")
+                        color: Kirigami.Theme.textColor
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 0
+                        wrapMode: Text.WordWrap
+                    }
+                    QQC2.SpinBox {
+                        id: desktopIdleMinutesSpin
+                        objectName: "desktopIdleMinutesSpin"
+                        visible: pauseInactiveDesktopSwitch.checked
+                        from: 0
+                        to: 240
+                        value: settings.desktopIdleMinutes
+                        onValueModified: settings.updateDesktopIdleMinutes(value)
+                        Accessible.name: qsTr("Desktop inactivity idle timeout in minutes")
+                    }
                 }
 
                 QQC2.Label {
                     Layout.fillWidth: true
+                    Layout.preferredWidth: 0
                     wrapMode: Text.WordWrap
                     opacity: 0.75
-                    text: qsTr("Urgent low alerts repeat at least every 5 minutes and cannot be snoozed.")
+                    text: qsTr("Urgent low alerts repeat at least every 5 minutes and cannot be snoozed while active. Desktop inactivity pause suppresses all alerts and medication reminders when locked, inactive, or idle.")
                 }
 
                 RowLayout {

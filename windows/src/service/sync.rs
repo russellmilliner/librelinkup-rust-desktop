@@ -106,11 +106,20 @@ impl Service {
                     let current = res.current_version.clone();
                     let url = res.release_url.clone();
                     let msg = res.message.clone();
+                    let (pause_inactive, idle_mins) = {
+                        let s = lock(&shared);
+                        (
+                            s.settings.pause_alerts_when_desktop_inactive,
+                            s.settings.effective_desktop_idle_minutes(),
+                        )
+                    };
+                    let suppress_update_popup =
+                        pause_inactive && !crate::platform::is_desktop_active(idle_mins);
                     let should_notify = {
                         let mut s = lock(&shared);
                         s.checking_updates = false;
                         let already = s.last_notified_update_version == latest;
-                        if update_available && (manual || !already) {
+                        if update_available && (manual || (!already && !suppress_update_popup)) {
                             s.last_notified_update_version = latest.clone();
                             s.update_info = Some(res);
                             true
@@ -539,6 +548,7 @@ impl Service {
                 });
             }
         }
+        self.post_resume_refresh_grace_until_epoch = 0;
         self.evaluate_alerts();
     }
 }

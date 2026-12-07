@@ -7,6 +7,7 @@ fn collect_kf6_includes() -> Vec<PathBuf> {
         "KF6ColorScheme",
         "KF6ConfigCore",
         "KF6IconThemes",
+        "KF6IdleTime",
         "KF6StatusNotifierItem",
     ];
     for pkg in pkgs {
@@ -31,6 +32,8 @@ fn collect_kf6_includes() -> Vec<PathBuf> {
         "/usr/include/KF6/KConfig",
         "/usr/include/KF6/KConfigCore",
         "/usr/include/KF6/KIconThemes",
+        "/usr/include/KF6/KIdleTime",
+        "/usr/include/x86_64-linux-gnu/KF6/KIdleTime",
         "/usr/include/KF6/KStatusNotifierItem",
     ];
     for fb in fallbacks {
@@ -62,6 +65,7 @@ fn main() {
             cc.file("src/cpp/window_manager.cpp");
             cc.file("src/cpp/tray_manager.cpp");
             cc.file("src/cpp/audio_portal.cpp");
+            cc.file("src/cpp/desktop_activity.cpp");
             if ui_tests_enabled {
                 cc.file("src/cpp/ui_tests.cpp");
             } else {
@@ -110,6 +114,8 @@ fn main() {
         "src/cpp/tray_manager.cpp",
         "src/cpp/audio_portal.h",
         "src/cpp/audio_portal.cpp",
+        "src/cpp/desktop_activity.h",
+        "src/cpp/desktop_activity.cpp",
         "src/cpp/ui_tests.h",
         "src/cpp/ui_tests.cpp",
         "src/cpp/ui_tests_stub.cpp",
@@ -143,5 +149,6 @@ fn main() {
     println!("cargo:rustc-link-lib=KF6ColorScheme");
     println!("cargo:rustc-link-lib=KF6ConfigCore");
     println!("cargo:rustc-link-lib=KF6IconThemes");
+    println!("cargo:rustc-link-lib=KF6IdleTime");
     println!("cargo:rustc-link-lib=KF6StatusNotifierItem");
 }

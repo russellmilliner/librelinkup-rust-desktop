@@ -65,10 +65,10 @@ fi
 echo "==> 5. Checking C++17 / Qt6 / KF6 sources with -Wall -Wextra -Werror..."
 if command -v g++ >/dev/null 2>&1 && pkg-config --exists Qt6Core Qt6Gui Qt6Widgets Qt6Quick Qt6Qml Qt6Svg Qt6Network Qt6DBus 2>/dev/null; then
     QT_CFLAGS="$(pkg-config --cflags Qt6Core Qt6Gui Qt6Widgets Qt6Quick Qt6Qml Qt6Svg Qt6Network Qt6DBus)"
-    KF6_CFLAGS="$(pkg-config --cflags KF6ColorScheme KF6ConfigCore KF6IconThemes KF6StatusNotifierItem 2>/dev/null || true)"
+    KF6_CFLAGS="$(pkg-config --cflags KF6ColorScheme KF6ConfigCore KF6IconThemes KF6IdleTime KF6StatusNotifierItem 2>/dev/null || true)"
     for base in "${KF6_INCLUDE_DIR:-}" /usr/include/KF6 /usr/local/include/KF6 /usr/include/x86_64-linux-gnu/KF6; do
         [[ -z "$base" || ! -d "$base" ]] && continue
-        for mod in KColorScheme KConfig KConfigCore KIconThemes KStatusNotifierItem; do
+        for mod in KColorScheme KConfig KConfigCore KIconThemes KIdleTime KStatusNotifierItem; do
             if [[ -d "$base/$mod" && "$KF6_CFLAGS" != *"-I$base/$mod"* ]]; then
                 KF6_CFLAGS="$KF6_CFLAGS -I$base/$mod"
             fi

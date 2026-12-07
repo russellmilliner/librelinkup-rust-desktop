@@ -498,8 +498,106 @@ pub fn set_overlay_all_desktops(_on_all_desktops: bool) {}
 #[cfg(windows)]
 pub fn attach_parent_console() {
     use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
+    // SAFETY: Attaching to a parent console if one exists is process-global and idempotent.
     unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
 }
 
 #[cfg(not(windows))]
 pub fn attach_parent_console() {}
+
+// ----------------------------------------------------------------------------------------
+// Desktop activity / lock / idle detection
+// ----------------------------------------------------------------------------------------
+
+/// Returns `true` when `idle_ms` meets or exceeds a positive `idle_timeout_minutes`.
+/// `idle_timeout_minutes == 0` disables idle-time expiration (locked/inactive desktop only).
+pub fn is_idle_exceeded(idle_ms: u32, idle_timeout_minutes: u32) -> bool {
+    idle_timeout_minutes > 0 && u64::from(idle_ms) >= u64::from(idle_timeout_minutes) * 60_000
+}
+
+/// Returns `true` when the interactive Windows desktop session is unlocked, active on the default
+/// input desktop, and has seen user input more recently than `idle_timeout_minutes` (if > 0).
+#[cfg(windows)]
+pub fn is_desktop_active(idle_timeout_minutes: u32) -> bool {
+    use windows_sys::Win32::System::StationsAndDesktops::{
+        CloseDesktop, DESKTOP_READOBJECTS, GetUserObjectInformationW, OpenInputDesktop, UOI_NAME,
+    };
+    use windows_sys::Win32::System::SystemInformation::GetTickCount;
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
+    use windows_sys::Win32::UI::Shell::{QUNS_NOT_PRESENT, SHQueryUserNotificationState};
+
+    let mut quns = 0i32;
+    // SAFETY: `quns` is a valid out-pointer to `QUERY_USER_NOTIFICATION_STATE`.
+    let hr = unsafe { SHQueryUserNotificationState(&mut quns) };
+    if hr == 0 && quns == QUNS_NOT_PRESENT {
+        return false;
+    }
+
+    // SAFETY: Queries the current input desktop handle for read-only name inspection and closes it.
+    let hdesk = unsafe { OpenInputDesktop(0, 0, DESKTOP_READOBJECTS) };
+    if hdesk.is_null() {
+        return false;
+    }
+    let mut name_buf = [0u16; 64];
+    let mut needed: u32 = 0;
+    // SAFETY: `name_buf` is a stack UTF-16 buffer of exact byte length passed in `nLength`.
+    let ok = unsafe {
+        GetUserObjectInformationW(
+            hdesk,
+            UOI_NAME,
+            name_buf.as_mut_ptr() as *mut _,
+            std::mem::size_of_val(&name_buf) as u32,
+            &mut needed,
+        )
+    };
+    // SAFETY: `hdesk` is a valid non-null HDESK returned by `OpenInputDesktop`.
+    unsafe { CloseDesktop(hdesk) };
+    if ok == 0 {
+        return false;
+    }
+    let u16_len = (needed as usize / 2).min(name_buf.len());
+    let desktop_name = String::from_utf16_lossy(&name_buf[..u16_len]);
+    if !desktop_name
+        .trim_end_matches('\0')
+        .eq_ignore_ascii_case("Default")
+    {
+        return false;
+    }
+
+    if idle_timeout_minutes > 0 {
+        let mut lii = LASTINPUTINFO {
+            cbSize: std::mem::size_of::<LASTINPUTINFO>() as u32,
+            dwTime: 0,
+        };
+        // SAFETY: `lii.cbSize` is initialized to the exact struct size per Win32 contract.
+        if unsafe { GetLastInputInfo(&mut lii) } != 0 {
+            // SAFETY: `GetTickCount()` has no preconditions and matches `LASTINPUTINFO::dwTime`.
+            let now_ms = unsafe { GetTickCount() };
+            let idle_ms = now_ms.wrapping_sub(lii.dwTime);
+            if is_idle_exceeded(idle_ms, idle_timeout_minutes) {
+                return false;
+            }
+        }
+    }
+
+    true
+}
+
+#[cfg(not(windows))]
+pub fn is_desktop_active(_idle_timeout_minutes: u32) -> bool {
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_idle_exceeded;
+
+    #[test]
+    fn idle_threshold_checks_minutes_cleanly() {
+        assert!(!is_idle_exceeded(u32::MAX, 0));
+        assert!(!is_idle_exceeded(59_999, 1));
+        assert!(is_idle_exceeded(60_000, 1));
+        assert!(!is_idle_exceeded(599_999, 10));
+        assert!(is_idle_exceeded(600_000, 10));
+    }
+}

@@ -422,6 +422,7 @@ pub struct FullAlertCycleResult {
     pub glucose_alert: Option<AlertDecision>,
     pub clear_last_glucose_alert: bool,
     pub sensor_expiry_message: Option<String>,
+    pub suppressed_inactive_desktop: bool,
 }
 
 /// Evaluates due medication reminders, glucose threshold/staleness alerts, and sensor expiration
@@ -437,9 +438,31 @@ pub fn evaluate_full_alert_cycle(
     last_successful_fetch_epoch: Option<i64>,
     logged_in: bool,
     demo: bool,
+    desktop_active: bool,
     now_epoch: i64,
 ) -> FullAlertCycleResult {
     let mut out = FullAlertCycleResult::default();
+
+    if settings.should_suppress_alerts_for_desktop(desktop_active) {
+        out.suppressed_inactive_desktop = true;
+        if logged_in && last_glucose_alert.is_some() {
+            let age =
+                effective_reading_age_minutes(snapshot, now_epoch, last_successful_fetch_epoch);
+            let stale = snapshot.value_mg_dl > 0.0 && settings.is_reading_stale(age);
+            if settings
+                .classify_alert(
+                    snapshot.value_mg_dl,
+                    snapshot.target_low_mg_dl,
+                    snapshot.target_high_mg_dl,
+                    stale,
+                )
+                .is_none()
+            {
+                out.clear_last_glucose_alert = true;
+            }
+        }
+        return out;
+    }
 
     if !medication_store.medications.is_empty() {
         let due = medication_store.evaluate_due_reminders(now_epoch, medication_last_notified);
@@ -789,8 +812,10 @@ mod tests {
             Some(now),
             true,
             false,
+            true,
             now,
         );
+        assert!(!r1.suppressed_inactive_desktop);
         assert_eq!(r1.due_medication_reminders.len(), 1);
         assert!(r1.meds_slots_recorded);
         assert_eq!(
@@ -814,6 +839,7 @@ mod tests {
             Some(now),
             true,
             false,
+            true,
             now + 60,
         );
         assert!(r2.clear_last_glucose_alert);
@@ -830,8 +856,173 @@ mod tests {
             Some(now),
             true,
             false,
+            true,
             now + 120,
         );
         assert!(r3.sensor_expiry_message.is_none());
+    }
+
+    #[test]
+    fn evaluate_full_alert_cycle_suppresses_all_alerts_when_desktop_inactive_if_enabled() {
+        use chrono::{Local, Timelike};
+        let now = Local::now().timestamp();
+        let dt = Local.timestamp_opt(now - 120, 0).single().unwrap();
+        let sched_time = format!("{:02}:{:02}", dt.hour(), dt.minute());
+
+        let mut meds = MedicationStore::default();
+        meds.upsert_medication(
+            "",
+            "Insulin",
+            "10 u",
+            crate::medications::MedicationSchedule::Daily,
+            &sched_time,
+            0,
+            true,
+            "",
+        )
+        .unwrap();
+        let mut notified = HashMap::new();
+
+        let settings = AppSettings {
+            urgent_low_mg_dl: 55.0,
+            sensor_expiry_alert_hours: 24,
+            pause_alerts_when_desktop_inactive: true,
+            desktop_idle_minutes: 10,
+            ..Default::default()
+        };
+
+        // 1. Desktop inactive + UrgentLow / Stale / High / Low / Sensor Expiry / Medication Due
+        for (value, fetch_epoch, label) in [
+            (50.0, Some(now), "UrgentLow"),
+            (62.0, Some(now), "Low"),
+            (240.0, Some(now), "High"),
+            (112.0, Some(now - 30 * 60), "Stale"),
+        ] {
+            let mut snap = build_demo_snapshot(now);
+            snap.value_mg_dl = value;
+            if label == "Stale" {
+                snap.measured_at_epoch = Some(now - 30 * 60);
+            }
+            snap.sensor_expires_at_epoch = Some(now + 2 * 3600);
+
+            let res = evaluate_full_alert_cycle(
+                &settings,
+                &snap,
+                &mut meds,
+                &mut notified,
+                None,
+                0,
+                fetch_epoch,
+                true,
+                false,
+                false,
+                now,
+            );
+            assert!(res.suppressed_inactive_desktop, "{label} should suppress");
+            assert!(
+                res.glucose_alert.is_none(),
+                "{label} glucose_alert must be None when inactive"
+            );
+            assert!(
+                res.due_medication_reminders.is_empty(),
+                "{label} must suppress medication reminders"
+            );
+            assert!(
+                !res.meds_slots_recorded,
+                "{label} must not record medication slots while inactive"
+            );
+            assert!(
+                res.sensor_expiry_message.is_none(),
+                "{label} must suppress sensor expiry warning"
+            );
+            assert!(meds.notified_slots.is_empty());
+            assert!(notified.is_empty());
+        }
+
+        // 2. While inactive, reading returns to target range -> clear_last_glucose_alert = true
+        let mut recovered_snap = build_demo_snapshot(now);
+        recovered_snap.value_mg_dl = 112.0;
+        let res_clear = evaluate_full_alert_cycle(
+            &settings,
+            &recovered_snap,
+            &mut meds,
+            &mut notified,
+            Some((AlertKind::High, now - 300)),
+            0,
+            Some(now),
+            true,
+            false,
+            false,
+            now,
+        );
+        assert!(res_clear.suppressed_inactive_desktop);
+        assert!(res_clear.clear_last_glucose_alert);
+        assert!(res_clear.glucose_alert.is_none());
+
+        // 3. Desktop becomes active again -> alerts & due med reminders fire immediately
+        let mut active_snap = build_demo_snapshot(now);
+        active_snap.value_mg_dl = 240.0;
+        active_snap.sensor_expires_at_epoch = Some(now + 2 * 3600);
+        let res_active = evaluate_full_alert_cycle(
+            &settings,
+            &active_snap,
+            &mut meds,
+            &mut notified,
+            None,
+            0,
+            Some(now),
+            true,
+            false,
+            true,
+            now,
+        );
+        assert!(!res_active.suppressed_inactive_desktop);
+        assert_eq!(res_active.due_medication_reminders.len(), 1);
+        assert!(res_active.meds_slots_recorded);
+        assert_eq!(
+            res_active.glucose_alert.expect("high alert").kind,
+            AlertKind::High
+        );
+        assert!(res_active.sensor_expiry_message.is_some());
+
+        // 4. When option is disabled, desktop_active = false does NOT suppress alerts
+        let disabled = AppSettings {
+            pause_alerts_when_desktop_inactive: false,
+            ..settings
+        };
+        let mut meds2 = MedicationStore::default();
+        meds2
+            .upsert_medication(
+                "",
+                "Insulin",
+                "10 u",
+                crate::medications::MedicationSchedule::Daily,
+                &sched_time,
+                0,
+                true,
+                "",
+            )
+            .unwrap();
+        let mut notified2 = HashMap::new();
+        let res_disabled = evaluate_full_alert_cycle(
+            &disabled,
+            &active_snap,
+            &mut meds2,
+            &mut notified2,
+            None,
+            0,
+            Some(now),
+            true,
+            false,
+            false,
+            now,
+        );
+        assert!(!res_disabled.suppressed_inactive_desktop);
+        assert_eq!(res_disabled.due_medication_reminders.len(), 1);
+        assert_eq!(
+            res_disabled.glucose_alert.expect("high alert").kind,
+            AlertKind::High
+        );
+        assert!(res_disabled.sensor_expiry_message.is_some());
     }
 }

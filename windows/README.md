@@ -68,6 +68,7 @@ A borderless, translucent, always-on-top desktop widget (`276×88` default, conf
   - **Low** (default `70 mg/dL`), **High** (default `180 mg/dL`), and **Stale Data**: Follow your configurable repeat interval (`5`–`120` min, default `15` min).
   - Escalating to a more severe state (e.g., Low → Urgent Low) triggers an alert immediately regardless of the repeat timer or active snooze.
 - **Snooze**: Snooze non-urgent alerts for **30 minutes**, **1 hour**, or **2 hours** directly from the desktop alert toast notification buttons (`Snooze 30 min`, `Snooze 1 hr`, `Snooze 2 hr`), the Dashboard, the Alerts tab, or the System Tray menu. Snooze expiration timestamps persist across app restarts.
+- **Pause Alerts When Desktop Is Inactive (configurable)**: Enabled by default in the **Alerts** tab (`pause_alerts_when_desktop_inactive = true`, configurable idle timeout `0`–`240` min, default `10` min); automatically pauses all glucose, stale-data, sensor expiry, and medication alerts whenever Windows is locked, switched away from the active desktop, or idle past your timeout (`0 min` = locked/inactive desktop only).
 - **Audible Alarm & Windows Toast Notifications**:
   - Plays a built-in two-tone (`880 Hz` / `660 Hz`) urgent alarm synthesized in memory via `rodio`, or a custom `.wav`, `.mp3`, or `.ogg` audio file chosen in the **Alerts** tab.
   - Sends native Windows Toast notifications registered under `AppUserModelID` `io.github.russellmilliner.LibreLinkUpDesktop` with interactive **Snooze 30 min**, **Snooze 1 hr**, and **Snooze 2 hr** action buttons.

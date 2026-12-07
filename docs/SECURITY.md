@@ -158,6 +158,13 @@ execute→ Windows: run installer; Linux: `flatpak install --user --reinstall`
   `EncryptedEnvelope` print `[REDACTED]`.
 * **Never log** a token, password, account id, patient id, glucose value together with a
   name, or medication names. Add a redaction test when you add a struct that holds PHI.
+* **Privacy-preserving desktop activity check**: When **Pause all alerts when desktop is
+  inactive** is enabled, the app only reads local OS/compositor session-lock and idle
+  signals (KDE KWin ScreenSaver, XDG Desktop Portal Inhibit monitor, `KF6IdleTime` /
+  Wayland `ext_idle_notifier_v1`, systemd-logind `Active`/`LockedHint`/`PrepareForSleep`,
+  and Win32 `SHQueryUserNotificationState`/`OpenInputDesktop`/`GetLastInputInfo`). It
+  never logs keystrokes, captures window contents, or transmits activity state over the
+  network.
 
 ---
 

@@ -4,10 +4,11 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use super::{
-    DEFAULT_ALERT_REPEAT_MINUTES, DEFAULT_STALE_AFTER_MINUTES, DEFAULT_TARGET_HIGH_MG_DL,
-    DEFAULT_TARGET_LOW_MG_DL, DEFAULT_URGENT_LOW_MG_DL, GlucoseRangeStatus, GlucoseSnapshot,
-    MAX_POLL_INTERVAL_SECONDS, MIN_POLL_INTERVAL_SECONDS, clamp_ui_zoom_percent,
-    format_glucose_value, format_target_range, trend_arrow_description, trend_arrow_symbol,
+    DEFAULT_ALERT_REPEAT_MINUTES, DEFAULT_DESKTOP_IDLE_MINUTES, DEFAULT_STALE_AFTER_MINUTES,
+    DEFAULT_TARGET_HIGH_MG_DL, DEFAULT_TARGET_LOW_MG_DL, DEFAULT_URGENT_LOW_MG_DL,
+    GlucoseRangeStatus, GlucoseSnapshot, MAX_POLL_INTERVAL_SECONDS, MIN_POLL_INTERVAL_SECONDS,
+    clamp_ui_zoom_percent, format_glucose_value, format_target_range, trend_arrow_description,
+    trend_arrow_symbol,
 };
 use crate::paths::{settings_file_path, write_file_atomic_0600};
 
@@ -112,6 +113,10 @@ pub struct AppSettings {
     pub ha_sync_snooze: bool,
     /// Warn when the active CGM sensor has fewer than this many hours remaining (`0` = disabled).
     pub sensor_expiry_alert_hours: i32,
+    /// Pause all desktop alert notifications/audio/reminders when the desktop session is inactive.
+    pub pause_alerts_when_desktop_inactive: bool,
+    /// User idle timeout in minutes before considering the desktop inactive (`0` = locked/inactive only).
+    pub desktop_idle_minutes: u32,
 }
 
 impl Default for AppSettings {
@@ -169,6 +174,8 @@ impl Default for AppSettings {
             ha_sync_medications: true,
             ha_sync_snooze: true,
             sensor_expiry_alert_hours: 24,
+            pause_alerts_when_desktop_inactive: true,
+            desktop_idle_minutes: DEFAULT_DESKTOP_IDLE_MINUTES,
         }
     }
 }
@@ -299,6 +306,7 @@ pub fn load_settings_from_path(path: &Path) -> AppSettings {
     {
         parsed.poll_interval_seconds = clamp_poll_interval(parsed.poll_interval_seconds);
         parsed.ui_text_scale = clamp_ui_zoom_percent(parsed.ui_text_scale);
+        parsed.desktop_idle_minutes = parsed.effective_desktop_idle_minutes();
         return parsed;
     }
     AppSettings::default()
@@ -308,6 +316,7 @@ pub fn save_settings_to_path(settings: &AppSettings, path: &Path) -> Result<(), 
     let mut normalized = settings.clone();
     normalized.poll_interval_seconds = clamp_poll_interval(normalized.poll_interval_seconds);
     normalized.ui_text_scale = clamp_ui_zoom_percent(normalized.ui_text_scale);
+    normalized.desktop_idle_minutes = normalized.effective_desktop_idle_minutes();
     let json = serde_json::to_string_pretty(&normalized)
         .map_err(|e| format!("Failed to serialize settings: {e}"))?;
     write_file_atomic_0600(path, json.as_bytes())

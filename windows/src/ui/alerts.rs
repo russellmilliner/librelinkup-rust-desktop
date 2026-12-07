@@ -128,10 +128,23 @@ impl LibreLinkUpApp {
                                 .suffix(" h"),
                         );
                         ui.end_row();
+                        ui.checkbox(
+                            &mut s.pause_alerts_when_desktop_inactive,
+                            "Pause all alerts when desktop is inactive",
+                        );
+                        ui.add_enabled(
+                            s.pause_alerts_when_desktop_inactive,
+                            egui::DragValue::new(&mut s.desktop_idle_minutes)
+                                .range(0..=240)
+                                .suffix(" min"),
+                        );
+                        ui.end_row();
                     });
                 ui.label(
                     RichText::new(
-                        "Urgent low alerts repeat at least every 5 minutes and cannot be snoozed.",
+                        "Urgent low alerts repeat at least every 5 minutes and cannot be snoozed while active. \
+                         When desktop inactivity pause is enabled, all alerts and medication reminders pause \
+                         when locked, switched away, or idle past the timeout (0 min = locked/inactive only).",
                     )
                     .small()
                     .weak(),

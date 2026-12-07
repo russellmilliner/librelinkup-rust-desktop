@@ -1,6 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-use super::{AppSettings, DEFAULT_URGENT_LOW_MG_DL, URGENT_LOW_REPEAT_MINUTES};
+use super::{
+    AppSettings, DEFAULT_URGENT_LOW_MG_DL, MAX_DESKTOP_IDLE_MINUTES, MIN_DESKTOP_IDLE_MINUTES,
+    URGENT_LOW_REPEAT_MINUTES,
+};
 
 /// Kinds of alerts, ordered by severity (higher = more severe).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -71,6 +74,15 @@ impl AppSettings {
 
     pub fn effective_stale_after_minutes(&self) -> i64 {
         self.stale_after_minutes.clamp(5, 120) as i64
+    }
+
+    pub fn effective_desktop_idle_minutes(&self) -> u32 {
+        self.desktop_idle_minutes
+            .clamp(MIN_DESKTOP_IDLE_MINUTES, MAX_DESKTOP_IDLE_MINUTES)
+    }
+
+    pub fn should_suppress_alerts_for_desktop(&self, desktop_active: bool) -> bool {
+        self.pause_alerts_when_desktop_inactive && !desktop_active
     }
 
     pub fn is_reading_stale(&self, age_minutes: Option<i64>) -> bool {

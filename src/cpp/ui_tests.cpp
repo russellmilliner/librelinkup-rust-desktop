@@ -218,6 +218,33 @@ void inspect_item_tree(
     }
 }
 
+void flush_window_polish(QQuickWindow* win, int passes = 2) {
+    if (!win || !win->isVisible()) {
+        return;
+    }
+    for (int pass = 0; pass < passes; ++pass) {
+        bool synced = false;
+        const QMetaObject::Connection conn = QObject::connect(
+            win,
+            &QQuickWindow::beforeSynchronizing,
+            win,
+            [&synced]() { synced = true; },
+            Qt::QueuedConnection
+        );
+        win->update();
+        QElapsedTimer timer;
+        timer.start();
+        while (!synced && timer.elapsed() < 150) {
+            QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+            if (!synced) {
+                QThread::msleep(2);
+            }
+        }
+        QObject::disconnect(conn);
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+    }
+}
+
 void inspect_window_tree(
     QQuickWindow* win,
     const QString& contextLabel,
@@ -226,6 +253,7 @@ void inspect_window_tree(
     if (!win) {
         return;
     }
+    flush_window_polish(win);
     if (QQuickItem* headerItem = qobject_cast<QQuickItem*>(win->property("header").value<QObject*>())) {
         inspect_item_tree(headerItem, win, contextLabel, violations);
     }
@@ -329,6 +357,7 @@ QString librelinkup_run_ui_overflow_tests() {
 
     // State A: Logged out (Login form on dashboard) + all tabs across all sizes
     QMetaObject::invokeMethod(ctrl, "logout", Qt::DirectConnection);
+    sync_all();
     librelinkup_uitest::pump_events(40);
 
     for (const QSize& sz : testSizes) {

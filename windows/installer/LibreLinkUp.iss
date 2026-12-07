@@ -1,8 +1,8 @@
 ; Inno Setup script for LibreLinkUp Rust Desktop (Windows).
-; Build:  ISCC.exe /DAppVersion=0.5.17 /DSourceExe=..\target\x86_64-pc-windows-gnu\release\LibreLinkUp.exe LibreLinkUp.iss
+; Build:  ISCC.exe /DAppVersion=0.5.18 /DSourceExe=..\target\x86_64-pc-windows-gnu\release\LibreLinkUp.exe LibreLinkUp.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.5.17"
+  #define AppVersion "0.5.18"
 #endif
 #ifndef SourceExe
   #define SourceExe "..\target\x86_64-pc-windows-gnu\release\LibreLinkUp.exe"

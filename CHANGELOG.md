@@ -2,6 +2,62 @@
 
 All notable changes and bumped dependencies for `russellmilliner/librelinkup-rust-desktop` are documented in this file.
 
+## [v0.5.18](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.18) — 2026-12-07
+
+### Highlights
+- Add configurable Pause all alerts when desktop is inactive option and idle timeout (0-240 min) on KDE Plasma 6 and Windows 10/11, plus RustSec dependency security updates.
+
+### Commits
+- test(ui): flush QQuickWindow polish passes before geometry assertions (1f86e48)
+- feat(alerts): add configurable inactive-desktop alert suppression (df83f53)
+- chore(deps): upgrade serde_json 1.0.157 and pin-project-lite 0.2.19 for RustSec audit (73bb089)
+- chore(deps): update dependencies (ahash 0.8.14, async-compression 0.4.54, clap 4.6.10, clap_builder 4.6.10, compression-codecs 0.4.49, litrs 1.1.0 (+5 more)) (5e75158)
+- chore(deps): update dependencies (ahash 0.8.13, async-compression 0.4.53, crc32fast 1.5.6, hashbrown 0.17.2, hyper 1.13.0, zlib-rs 0.6.9) (35e517b)
+- chore(deps): update dependencies (compression-codecs 0.4.48, toml 1.2.2+spec-1.1.0, toml_edit 0.25.20+spec-1.1.0, toml_parser 1.1.6+spec-1.1.0, walkdir 2.5.1, zbus 6.5.0 (+4 more)) (6a6b4ef)
+- chore(deps): update dependencies (cc 1.11.3, clap 4.6.9, pin-project 1.2.0, pin-project-internal 1.2.0, pin-project-lite 0.2.18, zbus 6.4.0 (+3 more)) (2aeb562)
+- fix(lint): silence Qt 6.10 qmllint false-positive missing-property cascades (8d975ad)
+- chore(deps): update dependencies (pollster 1.0.3) (ee93e07)
+- chore(lint): add full Rust, QML, C++, shell, JS, and metadata linting suite (ba36893)
+- chore(deps): restore url 2.5.9 for RUSTSEC-2026-0592 after dep rollback (43b3560)
+- chore(deps): update dependencies (zeroize 1.9.2, bytes 1.12.2, clap 4.6.8, clap_lex 1.1.2, pollster 1.0.2, smallvec 1.16.6 (+1 more)) (d76f65c)
+
+### 📦 Bumped Dependencies (32 packages)
+
+| Package | Previous | Updated | Scope |
+| :--- | :--- | :--- | :--- |
+| `serde_json` | `1.0.154` | **`1.0.157`** | Direct (`Cargo.toml`) |
+| `zeroize` | `1.9.1` | **`1.9.2`** | Direct (`Cargo.toml`) |
+| `ahash` | `0.8.12` | **`0.8.14`** | Lockfile (`windows/Cargo.lock`) |
+| `async-compression` | `0.4.52` | **`0.4.54`** | Lockfile (`windows/Cargo.lock`) |
+| `bytes` | `1.12.1` | **`1.12.2`** | Lockfile (`windows/Cargo.lock`) |
+| `cc` | `1.11.2` | **`1.11.3`** | Lockfile (`windows/Cargo.lock`) |
+| `clap` | `4.6.7` | **`4.6.10`** | Lockfile (`Cargo.lock`) |
+| `clap_builder` | `4.6.7` | **`4.6.10`** | Lockfile (`Cargo.lock`) |
+| `clap_lex` | `1.1.1` | **`1.1.2`** | Lockfile (`Cargo.lock`) |
+| `compression-codecs` | `0.4.47` | **`0.4.49`** | Lockfile (`windows/Cargo.lock`) |
+| `crc32fast` | `1.5.5` | **`1.5.6`** | Lockfile (`windows/Cargo.lock`) |
+| `hashbrown` | `0.17.1` | **`0.17.2`** | Lockfile (`windows/Cargo.lock`) |
+| `hyper` | `1.12.0` | **`1.13.0`** | Lockfile (`windows/Cargo.lock`) |
+| `litrs` | `1.0.1` | **`1.1.0`** | Lockfile (`windows/Cargo.lock`) |
+| `pin-project` | `1.1.13` | **`1.2.0`** | Lockfile (`windows/Cargo.lock`) |
+| `pin-project-internal` | `1.1.13` | **`1.2.0`** | Lockfile (`windows/Cargo.lock`) |
+| `pin-project-lite` | `0.2.17` | **`0.2.19`** | Lockfile (`windows/Cargo.lock`) |
+| `pollster` | `1.0.1` | **`1.0.3`** | Lockfile (`windows/Cargo.lock`) |
+| `rand_pcg` | `0.10.2` | **`0.10.3`** | Lockfile (`windows/Cargo.lock`) |
+| `smallvec` | `1.16.5` | **`1.16.6`** | Lockfile (`windows/Cargo.lock`) |
+| `toml` | `1.2.1+spec-1.1.0` | **`1.2.3+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
+| `toml_edit` | `0.25.19+spec-1.1.0` | **`0.25.21+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
+| `toml_parser` | `1.1.5+spec-1.1.0` | **`1.1.7+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
+| `uuid` | `1.29.2` | **`1.29.3`** | Lockfile (`windows/Cargo.lock`) |
+| `walkdir` | `2.5.0` | **`2.5.1`** | Lockfile (`windows/Cargo.lock`) |
+| `zbus` | `6.3.0` | **`6.5.0`** | Lockfile (`windows/Cargo.lock`) |
+| `zbus_macros` | `6.3.0` | **`6.5.0`** | Lockfile (`windows/Cargo.lock`) |
+| `zcheapstr` | `1.2.0` | **`1.4.0`** | Lockfile (`windows/Cargo.lock`) |
+| `zerocopy` | `0.8.63` | **`0.8.65`** | Lockfile (`windows/Cargo.lock`) |
+| `zerocopy-derive` | `0.8.63` | **`0.8.65`** | Lockfile (`windows/Cargo.lock`) |
+| `zlib-rs` | `0.6.8` | **`0.6.9`** | Lockfile (`windows/Cargo.lock`) |
+| `zruntime` | `0.2.3` | **`0.2.4`** | Lockfile (`windows/Cargo.lock`) |
+
 ## [v0.5.17-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.17-deps) — 2026-12-02
 
 ### 📦 Bumped Dependencies (11 packages)

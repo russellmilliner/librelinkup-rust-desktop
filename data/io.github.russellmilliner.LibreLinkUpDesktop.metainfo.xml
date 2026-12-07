@@ -57,6 +57,11 @@
   <url type="donation">https://ko-fi.com/russellmilliner</url>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.5.18" date="2026-12-07">
+      <description>
+        <p>Add configurable Pause all alerts when desktop is inactive option and idle timeout (0-240 min) on KDE Plasma 6 and Windows 10/11, plus RustSec dependency security updates.</p>
+      </description>
+    </release>
     <release version="0.5.17" date="2026-11-23">
       <description>
         <p>Upgrade url to 2.5.9 and form_urlencoded to 1.2.3 across Linux and Windows lockfiles to resolve RUSTSEC-2026-0592</p>

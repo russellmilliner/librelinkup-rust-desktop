@@ -2,6 +2,23 @@
 
 All notable changes and bumped dependencies for `russellmilliner/librelinkup-rust-desktop` are documented in this file.
 
+## [v0.5.18-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.18-deps) — 2026-12-13
+
+### 📦 Bumped Dependencies (10 packages)
+
+| Package | Previous | Updated | Scope |
+| :--- | :--- | :--- | :--- |
+| `android_system_properties` | `0.1.6` | **`0.1.7`** | Lockfile (`Cargo.lock`) |
+| `anstyle` | `1.0.14` | **`1.0.15`** | Lockfile (`Cargo.lock`) |
+| `cc` | `1.11.3` | **`1.13.0`** | Lockfile (`Cargo.lock`) |
+| `find-msvc-tools` | `0.1.15` | **`0.1.17`** | Lockfile (`Cargo.lock`) |
+| `http` | `1.5.0` | **`1.6.0`** | Lockfile (`Cargo.lock`) |
+| `ipnet` | `2.12.2` | **`2.12.3`** | Lockfile (`Cargo.lock`) |
+| `memchr` | `2.8.3` | **`2.8.4`** | Lockfile (`Cargo.lock`) |
+| `rustc-hash` | `2.1.3` | **`2.1.4`** | Lockfile (`Cargo.lock`) |
+| `rustls` | `0.23.46` | **`0.23.48`** | Lockfile (`Cargo.lock`) |
+| `sync_wrapper` | `1.0.2` | **`1.0.3`** | Lockfile (`Cargo.lock`) |
+
 ## [v0.5.18](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.18) — 2026-12-07
 
 ### Highlights

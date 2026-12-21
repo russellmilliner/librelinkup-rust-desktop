@@ -2,79 +2,14 @@
 
 All notable changes and bumped dependencies for `russellmilliner/librelinkup-rust-desktop` are documented in this file.
 
-## [v0.5.18-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.18-deps) — 2026-12-19
+## [v0.5.18-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.18-deps) — 2026-12-21
 
-### 📦 Bumped Dependencies (67 packages)
+### 📦 Bumped Dependencies (2 packages)
 
 | Package | Previous | Updated | Scope |
 | :--- | :--- | :--- | :--- |
-| `chrono` | `0.4.45` | **`0.4.46`** | Direct (`Cargo.toml`) |
-| `cxx` | `1.0.205` | **`1.0.206`** | Direct (`Cargo.toml`) |
-| `minisign-verify` | `0.3.0` | **`0.3.2`** | Direct (`Cargo.toml`) |
-| `tokio` | `1.54.1` | **`1.54.2`** | Direct (`Cargo.toml`) |
-| `accesskit_atspi_common` | `0.21.1` | **`0.21.2`** | Lockfile (`windows/Cargo.lock`) |
-| `accesskit_consumer` | `0.39.2` | **`0.39.3`** | Lockfile (`windows/Cargo.lock`) |
-| `accesskit_ios` | `0.2.2` | **`0.3.0`** | Lockfile (`windows/Cargo.lock`) |
-| `accesskit_macos` | `0.27.2` | **`0.27.3`** | Lockfile (`windows/Cargo.lock`) |
-| `accesskit_unix` | `0.24.1` | **`0.24.2`** | Lockfile (`windows/Cargo.lock`) |
-| `accesskit_windows` | `0.35.2` | **`0.35.3`** | Lockfile (`windows/Cargo.lock`) |
-| `accesskit_winit` | `0.34.2` | **`0.34.3`** | Lockfile (`windows/Cargo.lock`) |
-| `ahash` | `0.8.14` | **`0.8.17`** | Lockfile (`windows/Cargo.lock`) |
-| `allocator-api2` | `0.2.21` | **`0.2.22`** | Lockfile (`windows/Cargo.lock`) |
-| `android_system_properties` | `0.1.6` | **`0.1.7`** | Lockfile (`windows/Cargo.lock`) |
-| `arrayvec` | `0.7.8` | **`0.7.9`** | Lockfile (`windows/Cargo.lock`) |
-| `async-process` | `2.5.0` | **`2.6.0`** | Lockfile (`windows/Cargo.lock`) |
-| `async-signal` | `0.2.14` | **`0.2.15`** | Lockfile (`windows/Cargo.lock`) |
-| `async-task` | `4.7.1` | **`4.8.0`** | Lockfile (`windows/Cargo.lock`) |
-| `calloop-wayland-source` | `0.4.1` | **`0.4.2`** | Lockfile (`windows/Cargo.lock`) |
-| `cc` | `1.11.3` | **`1.14.0`** | Lockfile (`windows/Cargo.lock`) |
-| `clipboard-win` | `5.4.3` | **`5.5.0`** | Lockfile (`windows/Cargo.lock`) |
-| `combine` | `4.6.9` | **`4.6.10`** | Lockfile (`windows/Cargo.lock`) |
-| `cpufeatures` | `0.3.1` | **`0.3.2`** | Lockfile (`windows/Cargo.lock`) |
-| `cxx-build` | `1.0.205` | **`1.0.206`** | Lockfile (`Cargo.lock`) |
-| `cxx-gen` | `0.7.205` | **`0.7.206`** | Lockfile (`Cargo.lock`) |
-| `cxxbridge-cmd` | `1.0.205` | **`1.0.206`** | Lockfile (`Cargo.lock`) |
-| `cxxbridge-flags` | `1.0.205` | **`1.0.206`** | Lockfile (`Cargo.lock`) |
-| `cxxbridge-macro` | `1.0.205` | **`1.0.206`** | Lockfile (`Cargo.lock`) |
-| `find-msvc-tools` | `0.1.15` | **`0.1.18`** | Lockfile (`windows/Cargo.lock`) |
-| `futures-lite` | `2.6.1` | **`2.7.0`** | Lockfile (`windows/Cargo.lock`) |
-| `getrandom` | `0.4.3` | **`0.4.4`** | Lockfile (`windows/Cargo.lock`) |
-| `http` | `1.5.0` | **`1.6.0`** | Lockfile (`windows/Cargo.lock`) |
-| `hyper` | `1.13.0` | **`1.13.1`** | Lockfile (`windows/Cargo.lock`) |
-| `hyper-util` | `0.1.21` | **`0.1.22`** | Lockfile (`windows/Cargo.lock`) |
-| `indexmap` | `2.14.2` | **`2.15.0`** | Lockfile (`windows/Cargo.lock`) |
-| `ipnet` | `2.12.2` | **`2.12.3`** | Lockfile (`windows/Cargo.lock`) |
-| `ksni` | `0.3.7` | **`0.3.9`** | Lockfile (`windows/Cargo.lock`) |
-| `mac-notification-sys` | `0.6.15` | **`0.6.16`** | Lockfile (`windows/Cargo.lock`) |
-| `memchr` | `2.8.3` | **`2.8.4`** | Lockfile (`windows/Cargo.lock`) |
-| `mio` | `1.2.5` | **`1.2.6`** | Lockfile (`windows/Cargo.lock`) |
-| `moxcms` | `0.8.1` | **`0.8.2`** | Lockfile (`windows/Cargo.lock`) |
-| `polling` | `3.11.0` | **`3.12.0`** | Lockfile (`windows/Cargo.lock`) |
-| `pxfm` | `0.1.30` | **`0.2.1`** | Lockfile (`windows/Cargo.lock`) |
-| `r-efi` | `6.0.0` | **`7.2.0`** | Lockfile (`windows/Cargo.lock`) |
-| `rand` | `0.10.4` | **`0.10.5`** | Lockfile (`windows/Cargo.lock`) |
-| `rustc-hash` | `2.1.3` | **`2.1.4`** | Lockfile (`windows/Cargo.lock`) |
-| `rustls` | `0.23.46` | **`0.23.49`** | Lockfile (`windows/Cargo.lock`) |
-| `signal-hook-registry` | `1.4.8` | **`1.4.9`** | Lockfile (`windows/Cargo.lock`) |
-| `simd_cesu8` | `1.2.0` | **`1.2.1`** | Lockfile (`windows/Cargo.lock`) |
-| `siphasher` | `1.0.4` | **`1.0.5`** | Lockfile (`windows/Cargo.lock`) |
-| `socket2` | `0.6.5` | **`0.6.7`** | Lockfile (`windows/Cargo.lock`) |
-| `sync_wrapper` | `1.0.2` | **`1.0.3`** | Lockfile (`windows/Cargo.lock`) |
-| `tracing-attributes` | `0.1.31` | **`0.1.32`** | Lockfile (`windows/Cargo.lock`) |
-| `tracing-core` | `0.1.36` | **`0.1.37`** | Lockfile (`windows/Cargo.lock`) |
-| `unicode-segmentation` | `1.13.3` | **`1.14.0`** | Lockfile (`windows/Cargo.lock`) |
-| `unicode-width` | `0.2.3` | **`0.1.14`** | Lockfile (`Cargo.lock`) |
-| `webbrowser` | `1.2.7` | **`1.2.8`** | Lockfile (`windows/Cargo.lock`) |
-| `windows-link` | `0.2.1` | **`0.101.0`** | Lockfile (`windows/Cargo.lock`) |
-| `windows-sys` | `0.61.2` | **`0.101.0`** | Lockfile (`windows/Cargo.lock`) |
-| `xcursor` | `0.3.11` | **`0.3.12`** | Lockfile (`windows/Cargo.lock`) |
-| `zbus` | `6.5.0` | **`6.6.0`** | Lockfile (`windows/Cargo.lock`) |
-| `zbus_macros` | `6.5.0` | **`6.6.0`** | Lockfile (`windows/Cargo.lock`) |
-| `zbus_utils` | `6.1.0` | **`6.2.0`** | Lockfile (`windows/Cargo.lock`) |
-| `zerocopy` | `0.8.65` | **`0.8.66`** | Lockfile (`windows/Cargo.lock`) |
-| `zerocopy-derive` | `0.8.65` | **`0.8.66`** | Lockfile (`windows/Cargo.lock`) |
-| `zruntime` | `0.2.4` | **`0.2.5`** | Lockfile (`windows/Cargo.lock`) |
-| `zune-core` | `0.5.3` | **`0.5.4`** | Lockfile (`windows/Cargo.lock`) |
+| `autocfg` | `1.5.1` | **`1.5.2`** | Lockfile (`windows/Cargo.lock`) |
+| `pxfm` | `0.2.1` | **`0.2.2`** | Lockfile (`windows/Cargo.lock`) |
 
 ## [v0.5.18](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.18) — 2026-12-07
 

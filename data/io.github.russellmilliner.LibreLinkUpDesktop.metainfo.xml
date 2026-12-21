@@ -57,6 +57,11 @@
   <url type="donation">https://ko-fi.com/russellmilliner</url>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.5.19" date="2026-12-21">
+      <description>
+        <p>Update 74 Rust dependencies across Linux and Windows workspaces (ab_glyph 0.2.33, chrono 0.4.46, cxx 1.0.206, minisign-verify 0.3.2, serde 1.0.230, tokio 1.54.2, getrandom 0.4.4, autocfg 1.5.2, pxfm 0.2.2), replace yanked crates, and satisfy shellcheck 0.12.0 checks.</p>
+      </description>
+    </release>
     <release version="0.5.18" date="2026-12-07">
       <description>
         <p>Add configurable Pause all alerts when desktop is inactive option and idle timeout (0-240 min) on KDE Plasma 6 and Windows 10/11, plus RustSec dependency security updates.</p>

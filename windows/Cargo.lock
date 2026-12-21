@@ -2044,7 +2044,7 @@ dependencies = [
 
 [[package]]
 name = "librelinkup-core"
-version = "0.5.18"
+version = "0.5.19"
 dependencies = [
  "chrono",
  "minisign-verify",
@@ -2058,7 +2058,7 @@ dependencies = [
 
 [[package]]
 name = "librelinkup-windows"
-version = "0.5.18"
+version = "0.5.19"
 dependencies = [
  "ab_glyph",
  "chrono",

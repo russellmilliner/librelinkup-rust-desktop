@@ -7,13 +7,13 @@ cd "$REPO_ROOT"
 STAGED="$(git diff --cached --name-only --diff-filter=ACM)"
 [[ -z "$STAGED" ]] && exit 0
 
-if echo "$STAGED" | grep -qE '(^(Cargo\.(toml|lock)|crates/.*/Cargo\.toml|rustfmt\.toml)$|^(src|crates|tests)/.*\.rs$|^build\.rs$)'; then
+if grep -qE '(^(Cargo\.(toml|lock)|crates/.*/Cargo\.toml|rustfmt\.toml)$|^(src|crates|tests)/.*\.rs$|^build\.rs$)' <<< "$STAGED"; then
     echo "[pre-commit] Checking root/core Rust formatting and clippy..."
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets -- -D warnings
 fi
 
-if echo "$STAGED" | grep -qE '(^windows/.*(\.rs$|Cargo\.(toml|lock)$)|^rustfmt\.toml$)'; then
+if grep -qE '(^windows/.*(\.rs$|Cargo\.(toml|lock)$)|^rustfmt\.toml$)' <<< "$STAGED"; then
     echo "[pre-commit] Checking windows/ Rust formatting..."
     cargo fmt --manifest-path windows/Cargo.toml -- --check
     if [[ "$(uname -s)" == *MINGW* || "$(uname -s)" == *MSYS* ]] || pkg-config --exists alsa 2>/dev/null; then
@@ -23,14 +23,14 @@ if echo "$STAGED" | grep -qE '(^windows/.*(\.rs$|Cargo\.(toml|lock)$)|^rustfmt\.
 fi
 
 STAGED_QML="$(echo "$STAGED" | grep -E '^src/qml/[^/]+\.qml$' || true)"
-if echo "$STAGED" | grep -qx '\.qmllint\.ini'; then
+if grep -qx '\.qmllint\.ini' <<< "$STAGED"; then
     STAGED_QML="$(printf '%s\n' src/qml/*.qml)"
 fi
 if [[ -n "$STAGED_QML" ]]; then
     QMLLINT_BIN=""
     for cand in /usr/lib/qt6/bin/qmllint "$(command -v qmllint6 2>/dev/null || true)" "$(command -v qmllint 2>/dev/null || true)"; do
         [[ -z "$cand" || ! -x "$cand" ]] && continue
-        if "$cand" --version 2>/dev/null | grep -qE '^qmllint 6\.'; then
+        if grep -qE '^qmllint 6\.' < <("$cand" --version 2>/dev/null); then
             QMLLINT_BIN="$cand"
             break
         fi
@@ -99,17 +99,17 @@ if [[ -n "$STAGED_SH" ]]; then
     done <<< "$STAGED_SH"
 fi
 
-if echo "$STAGED" | grep -qx 'src/cpp/resources/kwin-resident.js' && command -v node >/dev/null 2>&1; then
+if grep -qx 'src/cpp/resources/kwin-resident.js' <<< "$STAGED" && command -v node >/dev/null 2>&1; then
     echo "[pre-commit] Checking KWin JS helper..."
     node --check src/cpp/resources/kwin-resident.js
 fi
 
-if echo "$STAGED" | grep -qx 'data/io.github.russellmilliner.LibreLinkUpDesktop.desktop' && command -v desktop-file-validate >/dev/null 2>&1; then
+if grep -qx 'data/io.github.russellmilliner.LibreLinkUpDesktop.desktop' <<< "$STAGED" && command -v desktop-file-validate >/dev/null 2>&1; then
     echo "[pre-commit] Validating .desktop entry..."
     desktop-file-validate data/io.github.russellmilliner.LibreLinkUpDesktop.desktop
 fi
 
-if echo "$STAGED" | grep -qx 'data/io.github.russellmilliner.LibreLinkUpDesktop.metainfo.xml'; then
+if grep -qx 'data/io.github.russellmilliner.LibreLinkUpDesktop.metainfo.xml' <<< "$STAGED"; then
     if command -v appstreamcli >/dev/null 2>&1; then
         echo "[pre-commit] Validating AppStream metainfo..."
         appstreamcli validate --no-net data/io.github.russellmilliner.LibreLinkUpDesktop.metainfo.xml

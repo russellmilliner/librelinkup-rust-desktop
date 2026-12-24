@@ -2,19 +2,13 @@
 
 All notable changes and bumped dependencies for `russellmilliner/librelinkup-rust-desktop` are documented in this file.
 
-## [v0.5.19-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.19-deps) — 2026-12-23
+## [v0.5.19-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.19-deps) — 2026-12-24
 
-### 📦 Bumped Dependencies (7 packages)
+### 📦 Bumped Dependencies (1 package)
 
 | Package | Previous | Updated | Scope |
 | :--- | :--- | :--- | :--- |
-| `hyper-rustls` | `0.27.10` | **`0.27.11`** | Lockfile (`windows/Cargo.lock`) |
-| `indoc` | `2.0.8` | **`2.0.9`** | Lockfile (`Cargo.lock`) |
-| `jobserver` | `0.1.35` | **`0.1.36`** | Lockfile (`windows/Cargo.lock`) |
-| `rustc-hash` | `2.1.4` | **`2.1.5`** | Lockfile (`windows/Cargo.lock`) |
-| `zlib-rs` | `0.6.9` | **`0.6.10`** | Lockfile (`windows/Cargo.lock`) |
-| `zune-core` | `0.5.4` | **`0.5.5`** | Lockfile (`windows/Cargo.lock`) |
-| `zune-jpeg` | `0.5.15` | **`0.5.17`** | Lockfile (`windows/Cargo.lock`) |
+| `toml_edit` | `0.25.21+spec-1.1.0` | **`0.25.22+spec-1.1.0`** | Lockfile (`windows/Cargo.lock`) |
 
 ## [v0.5.19](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.19) — 2026-12-21
 

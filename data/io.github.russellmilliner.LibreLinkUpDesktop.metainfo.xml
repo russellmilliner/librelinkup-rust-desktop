@@ -57,6 +57,11 @@
   <url type="donation">https://ko-fi.com/russellmilliner</url>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.5.20" date="2026-12-25">
+      <description>
+        <p>Update dependencies: android-activity 0.6.2, cc 1.15.0, kurbo 0.13.2, zbus 6.7.0, zbus_macros 6.7.0</p>
+      </description>
+    </release>
     <release version="0.5.19" date="2026-12-21">
       <description>
         <p>Update 74 Rust dependencies across Linux and Windows workspaces (ab_glyph 0.2.33, chrono 0.4.46, cxx 1.0.206, minisign-verify 0.3.2, serde 1.0.230, tokio 1.54.2, getrandom 0.4.4, autocfg 1.5.2, pxfm 0.2.2), replace yanked crates, and satisfy shellcheck 0.12.0 checks.</p>

@@ -808,7 +808,7 @@ checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "librelinkup-core"
-version = "0.5.20"
+version = "0.5.21"
 dependencies = [
  "chrono",
  "minisign-verify",
@@ -822,7 +822,7 @@ dependencies = [
 
 [[package]]
 name = "librelinkup-kde"
-version = "0.5.20"
+version = "0.5.21"
 dependencies = [
  "chrono",
  "cxx",

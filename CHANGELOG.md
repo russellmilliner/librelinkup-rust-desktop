@@ -2,6 +2,30 @@
 
 All notable changes and bumped dependencies for `russellmilliner/librelinkup-rust-desktop` are documented in this file.
 
+## [v0.5.21](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.21) — 2026-12-28
+
+### Highlights
+- Resolve RUSTSEC-2026-0724 (zbus 5.19.1 & 6.9.0) and update Rust dependencies across Linux and Windows workspaces (async-io 2.7.0, smallvec 1.16.7, libc 0.2.192, tokio 1.55.0, notify-rust 4.19.1, ordered-stream 0.2.1).
+
+### Commits
+- chore(deps): update dependencies (libc 0.2.192, tokio 1.55.0, notify-rust 4.19.1, ordered-stream 0.2.1) (2ab660f)
+- fix(deps): upgrade zbus to 5.19.1 and 6.9.0 (RUSTSEC-2026-0724) (f7c3718)
+- chore(deps): update dependencies (async-io 2.7.0, smallvec 1.16.7) (f07e088)
+
+### 📦 Bumped Dependencies (9 packages)
+
+| Package | Previous | Updated | Scope |
+| :--- | :--- | :--- | :--- |
+| `notify-rust` | `4.19.0` | **`4.19.1`** | Direct (`Cargo.toml`) |
+| `tokio` | `1.54.2` | **`1.55.0`** | Direct (`Cargo.toml`) |
+| `async-io` | `2.6.0` | **`2.7.0`** | Lockfile (`windows/Cargo.lock`) |
+| `libc` | `0.2.191` | **`0.2.192`** | Lockfile (`windows/Cargo.lock`) |
+| `ordered-stream` | `0.2.0` | **`0.2.1`** | Lockfile (`windows/Cargo.lock`) |
+| `smallvec` | `1.16.6` | **`1.16.7`** | Lockfile (`windows/Cargo.lock`) |
+| `windows-link` | `0.2.1` | **`0.101.0`** | Lockfile (`Cargo.lock`) |
+| `zbus` | `6.7.0` | **`6.9.0`** | Lockfile (`windows/Cargo.lock`) |
+| `zbus_macros` | `6.7.0` | **`6.9.0`** | Lockfile (`windows/Cargo.lock`) |
+
 ## [v0.5.20-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.20-deps) — 2026-12-26
 
 ### 📦 Bumped Dependencies (2 packages)

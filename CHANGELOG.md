@@ -2,6 +2,14 @@
 
 All notable changes and bumped dependencies for `russellmilliner/librelinkup-rust-desktop` are documented in this file.
 
+## [v0.5.21-deps](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.21-deps) — 2026-12-29
+
+### 📦 Bumped Dependencies (1 package)
+
+| Package | Previous | Updated | Scope |
+| :--- | :--- | :--- | :--- |
+| `rustix` | `1.1.6` | **`1.1.7`** | Lockfile (`windows/Cargo.lock`) |
+
 ## [v0.5.21](https://github.com/russellmilliner/librelinkup-rust-desktop/releases/tag/v0.5.21) — 2026-12-28
 
 ### Highlights
